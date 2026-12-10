@@ -24,11 +24,11 @@ toml = { workspace = true }
 toml_edit = "0.22"
 sha2 = { workspace = true }
 chrono = { workspace = true }
-tree-sitter = "0.22"
-tree-sitter-rust = "0.21"
-tree-sitter-python = "0.21"
-tree-sitter-javascript = "0.21"
-tree-sitter-bash = "0.21"
+tree-sitter = "0.25"
+tree-sitter-rust = "0.24"
+tree-sitter-python = "0.23"
+tree-sitter-javascript = "0.23"
+tree-sitter-bash = "0.23"
 notify = "6"
 tempfile = "3"
 tiktoken-rs = "0.6"

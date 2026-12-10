@@ -1011,8 +1011,8 @@ impl SessionStore {
              LIMIT ?2",
         ).map_err(SqzError::SessionStore)?;
         let rows = stmt.query_map(params![offset, limit], |row| {
-            let tokens_in: u64 = row.get(2)?;
-            let tokens_out: u64 = row.get(3)?;
+            let tokens_in: u64 = row.get::<_, i64>(2)? as u64;
+            let tokens_out: u64 = row.get::<_, i64>(3)? as u64;
             Ok(CommandStats {
                 command: row.get(0)?,
                 invocations: row.get(1)?,
@@ -1054,8 +1054,8 @@ impl SessionStore {
         let stats = stmt.query_row([], |row| {
             Ok(CompressionStats {
                 total_compressions: row.get::<_, u32>(0)?,
-                total_tokens_in: row.get::<_, u64>(1)?,
-                total_tokens_out: row.get::<_, u64>(2)?,
+                total_tokens_in: row.get::<_, i64>(1)? as u64,
+                total_tokens_out: row.get::<_, i64>(2)? as u64,
             })
         }).map_err(SqzError::SessionStore)?;
 
@@ -1113,8 +1113,8 @@ impl SessionStore {
 
         let offset = format!("-{days} days");
         let rows = stmt.query_map(params![offset], |row| {
-            let tokens_in: u64 = row.get(2)?;
-            let tokens_out: u64 = row.get(3)?;
+            let tokens_in: u64 = row.get::<_, i64>(2)? as u64;
+            let tokens_out: u64 = row.get::<_, i64>(3)? as u64;
             Ok(DailyGain {
                 date: row.get(0)?,
                 compressions: row.get(1)?,
@@ -1140,8 +1140,8 @@ impl SessionStore {
         let stats = stmt.query_row(params![project_dir], |row| {
             Ok(CompressionStats {
                 total_compressions: row.get::<_, u32>(0)?,
-                total_tokens_in: row.get::<_, u64>(1)?,
-                total_tokens_out: row.get::<_, u64>(2)?,
+                total_tokens_in: row.get::<_, i64>(1)? as u64,
+                total_tokens_out: row.get::<_, i64>(2)? as u64,
             })
         }).map_err(SqzError::SessionStore)?;
 
@@ -1159,8 +1159,8 @@ impl SessionStore {
 
         let offset = format!("-{days} days");
         let rows = stmt.query_map(params![offset, project_dir], |row| {
-            let tokens_in: u64 = row.get(2)?;
-            let tokens_out: u64 = row.get(3)?;
+            let tokens_in: u64 = row.get::<_, i64>(2)? as u64;
+            let tokens_out: u64 = row.get::<_, i64>(3)? as u64;
             Ok(DailyGain {
                 date: row.get(0)?,
                 compressions: row.get(1)?,
@@ -1190,7 +1190,7 @@ impl SessionStore {
             Ok((
                 row.get::<_, String>(0)?,
                 row.get::<_, u32>(1)?,
-                row.get::<_, u64>(2)?,
+                row.get::<_, i64>(2)? as u64,
             ))
         }).map_err(SqzError::SessionStore)?;
 
@@ -1214,8 +1214,8 @@ impl SessionStore {
         ).map_err(SqzError::SessionStore)?;
 
         let rows = stmt.query_map(params![limit], |row| {
-            let tokens_in: u64 = row.get(2)?;
-            let tokens_out: u64 = row.get(3)?;
+            let tokens_in: u64 = row.get::<_, i64>(2)? as u64;
+            let tokens_out: u64 = row.get::<_, i64>(3)? as u64;
             Ok(CommandStats {
                 command: row.get(0)?,
                 invocations: row.get(1)?,
@@ -1244,8 +1244,8 @@ impl SessionStore {
         ).map_err(SqzError::SessionStore)?;
 
         let rows = stmt.query_map(params![project_dir, limit], |row| {
-            let tokens_in: u64 = row.get(2)?;
-            let tokens_out: u64 = row.get(3)?;
+            let tokens_in: u64 = row.get::<_, i64>(2)? as u64;
+            let tokens_out: u64 = row.get::<_, i64>(3)? as u64;
             Ok(CommandStats {
                 command: row.get(0)?,
                 invocations: row.get(1)?,
@@ -1274,7 +1274,7 @@ impl SessionStore {
 
         let offset = format!("-{since_minutes} minutes");
         let total: u64 = stmt.query_row(params![offset], |row| {
-            row.get(0)
+            Ok(row.get::<_, i64>(0)? as u64)
         }).map_err(SqzError::SessionStore)?;
 
         Ok(total)
@@ -1321,7 +1321,7 @@ impl SessionStore {
     pub fn cache_entry_count(&self) -> Result<u64> {
         self.db.query_row(
             "SELECT COUNT(*) FROM cache_entries", [],
-            |row| row.get(0),
+            |row| Ok(row.get::<_, i64>(0)? as u64),
         ).map_err(SqzError::SessionStore)
     }
 
@@ -1372,7 +1372,7 @@ impl SessionStore {
     pub fn clear_cache(&self) -> Result<u64> {
         let count: u64 = self.db.query_row(
             "SELECT COUNT(*) FROM cache_entries", [],
-            |row| row.get(0),
+            |row| Ok(row.get::<_, i64>(0)? as u64),
         ).unwrap_or(0);
         self.db.execute("DELETE FROM cache_entries", [])
             .map_err(SqzError::SessionStore)?;
@@ -1423,7 +1423,7 @@ impl SessionStore {
     pub fn clear_stats(&self) -> Result<u64> {
         let count: u64 = self.db.query_row(
             "SELECT COUNT(*) FROM compression_log", [],
-            |row| row.get(0),
+            |row| Ok(row.get::<_, i64>(0)? as u64),
         ).unwrap_or(0);
         self.db.execute("DELETE FROM compression_log", [])
             .map_err(SqzError::SessionStore)?;
@@ -1435,7 +1435,7 @@ impl SessionStore {
         let count: u64 = self.db.query_row(
             "SELECT COUNT(*) FROM compression_log WHERE project_dir = ?1",
             rusqlite::params![project_dir],
-            |row| row.get(0),
+            |row| Ok(row.get::<_, i64>(0)? as u64),
         ).unwrap_or(0);
         self.db.execute(
             "DELETE FROM compression_log WHERE project_dir = ?1",
@@ -1508,8 +1508,8 @@ impl SessionStore {
             .query_map([], |row| {
                 Ok((
                     row.get::<_, String>(0)?,
-                    row.get::<_, u64>(1)?,
-                    row.get::<_, u64>(2)?,
+                    row.get::<_, i64>(1)? as u64,
+                    row.get::<_, i64>(2)? as u64,
                     row.get::<_, u32>(3)?,
                 ))
             })
@@ -1553,8 +1553,8 @@ impl SessionStore {
             .query_map([], |row| {
                 Ok((
                     row.get::<_, String>(0)?,
-                    row.get::<_, u64>(1)?,
-                    row.get::<_, u64>(2)?,
+                    row.get::<_, i64>(1)? as u64,
+                    row.get::<_, i64>(2)? as u64,
                     row.get::<_, u32>(3)?,
                 ))
             })

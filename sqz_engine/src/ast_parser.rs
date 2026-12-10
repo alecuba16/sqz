@@ -632,10 +632,10 @@ impl AstParser {
     /// Create a new `AstParser` loading all bundled grammars.
     pub fn new() -> Self {
         let mut grammars = HashMap::new();
-        grammars.insert("rust".to_string(), tree_sitter_rust::language());
-        grammars.insert("python".to_string(), tree_sitter_python::language());
-        grammars.insert("javascript".to_string(), tree_sitter_javascript::language());
-        grammars.insert("bash".to_string(), tree_sitter_bash::language());
+        grammars.insert("rust".to_string(), tree_sitter_rust::LANGUAGE.into());
+        grammars.insert("python".to_string(), tree_sitter_python::LANGUAGE.into());
+        grammars.insert("javascript".to_string(), tree_sitter_javascript::LANGUAGE.into());
+        grammars.insert("bash".to_string(), tree_sitter_bash::LANGUAGE.into());
         AstParser { grammars }
     }
 

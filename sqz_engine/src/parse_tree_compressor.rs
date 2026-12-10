@@ -142,9 +142,9 @@ fn compute_median_entropy(entries: &[(usize, usize, f64)]) -> f64 {
 /// Resolve a language name to a tree-sitter `Language`.
 fn get_language(language: &str) -> Result<Language> {
     match language {
-        "rust" => Ok(tree_sitter_rust::language()),
-        "python" => Ok(tree_sitter_python::language()),
-        "javascript" | "js" => Ok(tree_sitter_javascript::language()),
+        "rust" => Ok(tree_sitter_rust::LANGUAGE.into()),
+        "python" => Ok(tree_sitter_python::LANGUAGE.into()),
+        "javascript" | "js" => Ok(tree_sitter_javascript::LANGUAGE.into()),
         other => Err(SqzError::UnsupportedLanguage(other.to_string())),
     }
 }
